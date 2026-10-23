@@ -49,6 +49,9 @@ dependencies {
     implementation(libs.hilt)
     ksp(libs.hilt.android.compiler)
 
+    // WorkManager
+    api(libs.androidx.work.runtime.ktx)
+
     // Local testing
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)
@@ -60,4 +63,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.turbine)
+    testImplementation(libs.androidx.work.testing)
 }

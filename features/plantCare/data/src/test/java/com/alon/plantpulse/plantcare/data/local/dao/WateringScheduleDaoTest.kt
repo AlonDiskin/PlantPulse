@@ -39,7 +39,7 @@ class WateringScheduleDaoTest {
     }
 
     @Test
-    fun insertSchedule_andGetScheduleFlow() = runTest {
+    fun `insert schedule and get schedule flow`() = runTest {
         // Given
         val plantId = 1
         val schedule = WateringScheduleEntity(
@@ -47,7 +47,7 @@ class WateringScheduleDaoTest {
             plantName = "Snake Plant",
             triggerDateTime = LocalDateTime.of(2023, 10, 24, 9, 0),
             recurrence = RecurrencePattern.FixedInterval(RecurrencePattern.WeekOffset.EVERY_TWO_WEEKS),
-            alertSettings = AlertSettings("Water me", NotificationSound.Default)
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
         )
 
         // When
@@ -62,7 +62,57 @@ class WateringScheduleDaoTest {
     }
 
     @Test
-    fun getScheduleFlow_whenNoneExists() = runTest {
+    fun `insert schedule updates existing schedule`() = runTest {
+        // Given
+        val plantId = 1
+        val initialSchedule = WateringScheduleEntity(
+            plantId = plantId,
+            plantName = "Snake Plant",
+            triggerDateTime = LocalDateTime.of(2023, 10, 24, 9, 0),
+            recurrence = RecurrencePattern.None,
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
+        )
+        dao.insertSchedule(initialSchedule)
+
+        val updatedSchedule = initialSchedule.copy(plantName = "Updated Snake Plant")
+
+        // When
+        dao.insertSchedule(updatedSchedule)
+
+        // Then
+        dao.getScheduleFlow(plantId).test {
+            val emitted = awaitItem()
+            assertThat(emitted).isEqualTo(updatedSchedule)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `delete schedule removes schedule`() = runTest {
+        // Given
+        val plantId = 1
+        val schedule = WateringScheduleEntity(
+            plantId = plantId,
+            plantName = "Snake Plant",
+            triggerDateTime = LocalDateTime.now(),
+            recurrence = RecurrencePattern.None,
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
+        )
+        dao.insertSchedule(schedule)
+
+        // When
+        val deletedRows = dao.deleteSchedule(plantId)
+
+        // Then
+        assertThat(deletedRows).isEqualTo(1)
+        dao.getScheduleFlow(plantId).test {
+            assertThat(awaitItem()).isNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `get schedule flow when none exists`() = runTest {
         // When/Then
         dao.getScheduleFlow(999).test {
             assertThat(awaitItem()).isNull()

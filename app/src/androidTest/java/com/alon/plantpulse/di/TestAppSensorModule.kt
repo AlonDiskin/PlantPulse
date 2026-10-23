@@ -1,7 +1,7 @@
 package com.alon.plantpulse.di
 
 import android.hardware.SensorManager
-import com.alon.plantpulse.plantcare.di.AppSensorsModule
+import com.alon.plantpulse.plantcare.di.PlantCareAppModule
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
@@ -12,7 +12,7 @@ import javax.inject.Singleton
 @Module
 @TestInstallIn(
     components = [SingletonComponent::class],
-    replaces = [AppSensorsModule::class]
+    replaces = [PlantCareAppModule::class]
 )
 object TestAppSensorModule {
     @Provides

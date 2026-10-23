@@ -5,4 +5,6 @@ sealed class PlantCareError {
     data class Internal(val error: Throwable) : PlantCareError()
 
     object LightSensorNotExist : PlantCareError()
+
+    object EmptyReminderMessage : PlantCareError()
 }

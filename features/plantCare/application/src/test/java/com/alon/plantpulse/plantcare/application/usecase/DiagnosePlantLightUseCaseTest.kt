@@ -46,7 +46,7 @@ class DiagnosePlantLightUseCaseTest {
     )
 
     @Test
-    fun whenInvoking_ShouldProvideDiagnosticUpdates_WhenSensorEmitsLuxValues() = runTest {
+    fun `invoke should provide diagnostic updates when sensor emits lux values`() = runTest {
         // Given
         val luxValue = 1000f
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } returns plantData
@@ -62,7 +62,7 @@ class DiagnosePlantLightUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnLowStatus_WhenLuxIsBelowMin() = runTest {
+    fun `invoke should return low status when lux is below min`() = runTest {
         // Given
         val luxValue = 100f
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } returns plantData
@@ -77,7 +77,7 @@ class DiagnosePlantLightUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnSufficientStatus_WhenLuxIsWithinRange() = runTest {
+    fun `invoke should return sufficient status when lux is within range`() = runTest {
         // Given
         val luxValue = 1000f
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } returns plantData
@@ -92,7 +92,7 @@ class DiagnosePlantLightUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnTooBrightStatus_WhenLuxIsAboveMax() = runTest {
+    fun `invoke should return too bright status when lux is above max`() = runTest {
         // Given
         val luxValue = 2000f
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } returns plantData
@@ -107,7 +107,7 @@ class DiagnosePlantLightUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnFailure_WhenPlantDataProviderFails() = runTest {
+    fun `invoke should return failure when plant data provider fails`() = runTest {
         // Given
         val error = RuntimeException("Data provider error")
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } throws error
@@ -123,7 +123,7 @@ class DiagnosePlantLightUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldPropagateFailure_WhenSensorGatewayFails() = runTest {
+    fun `invoke should propagate failure when sensor gateway fails`() = runTest {
         // Given
         val error = PlantCareError.LightSensorNotExist
         coEvery { plantCareDataProvider.providePlantCareData(plantId) } returns plantData

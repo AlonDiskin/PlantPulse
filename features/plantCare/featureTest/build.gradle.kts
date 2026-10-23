@@ -52,6 +52,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
+    // WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Local testing
     testImplementation(libs.junit)
     testImplementation(libs.androidx.fragment.testing)

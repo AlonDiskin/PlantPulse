@@ -9,12 +9,13 @@ sealed class WateringReminderStatus {
 
     /**
      * Case: No reminder is currently scheduled.
-     * Provides the default recommendation based on plant species logic.
+     * Provides the default recommendation based on plant species logic and the device's default sound.
      */
     data class NotScheduled(
         val plantId: Int,
         val plantName: String,
         val recommendedFrequency: PlantWateringFrequency,
+        val defaultSound: NotificationSound
     ) : WateringReminderStatus()
 
     /**

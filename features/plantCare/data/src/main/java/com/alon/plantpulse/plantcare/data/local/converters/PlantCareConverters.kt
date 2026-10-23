@@ -17,7 +17,6 @@ import java.time.ZoneOffset
 class PlantCareConverters {
     private val gson: Gson = GsonBuilder()
         .registerTypeAdapter(RecurrencePattern::class.java, RecurrencePatternAdapter())
-        .registerTypeAdapter(NotificationSound::class.java, NotificationSoundAdapter())
         .create()
 
     @TypeConverter
@@ -65,24 +64,6 @@ class PlantCareConverters {
                 RecurrencePattern.WeeklyRoutine::class.java.simpleName -> context.deserialize(jsonObject, RecurrencePattern.WeeklyRoutine::class.java)
                 RecurrencePattern.FixedInterval::class.java.simpleName -> context.deserialize(jsonObject, RecurrencePattern.FixedInterval::class.java)
                 else -> throw JsonParseException("Unknown RecurrencePattern type: $type")
-            }
-        }
-    }
-
-    private class NotificationSoundAdapter : JsonSerializer<NotificationSound>, JsonDeserializer<NotificationSound> {
-        override fun serialize(src: NotificationSound, typeOfSrc: Type, context: JsonSerializationContext): JsonElement {
-            val jsonObject = context.serialize(src, src.javaClass).asJsonObject
-            jsonObject.addProperty("type", src.javaClass.simpleName)
-            return jsonObject
-        }
-
-        override fun deserialize(json: JsonElement, typeOfT: Type, context: JsonDeserializationContext): NotificationSound {
-            val jsonObject = json.asJsonObject
-            val type = jsonObject.get("type")?.asString
-            return when (type) {
-                NotificationSound.Default::class.java.simpleName -> NotificationSound.Default
-                NotificationSound.Custom::class.java.simpleName -> context.deserialize(jsonObject, NotificationSound.Custom::class.java)
-                else -> throw JsonParseException("Unknown NotificationSound type: $type")
             }
         }
     }

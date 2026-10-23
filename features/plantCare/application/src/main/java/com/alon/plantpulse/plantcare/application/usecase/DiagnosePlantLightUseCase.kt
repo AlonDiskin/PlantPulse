@@ -1,5 +1,6 @@
 package com.alon.plantpulse.plantcare.application.usecase
 
+import com.alon.plantpulse.common.application.DefaultDispatcher
 import com.alon.plantpulse.common.application.Result
 import com.alon.plantpulse.plantcare.api.PlantCareDataProvider
 import com.alon.plantpulse.plantcare.application.interfaces.LightSensorGateway
@@ -30,7 +31,7 @@ import javax.inject.Inject
 class DiagnosePlantLightUseCase @Inject constructor(
     private val lightSensorGateway: LightSensorGateway,
     private val plantCareDataProvider: PlantCareDataProvider,
-    private val defaultDispatcher: CoroutineDispatcher,
+    @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     private val plantDataMapper: PlantCareDataMapper
 ) {
 

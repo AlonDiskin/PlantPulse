@@ -4,8 +4,10 @@ import com.alon.plantpulse.common.application.Result
 import com.alon.plantpulse.plantcare.application.interfaces.ReminderRepository
 import com.alon.plantpulse.plantcare.application.model.PlantCareError
 import com.alon.plantpulse.plantcare.application.model.ScheduleResult
+import com.alon.plantpulse.plantcare.application.model.WateringSchedule
 import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import com.alon.plantpulse.plantcare.data.local.entity.toDomain
+import com.alon.plantpulse.plantcare.data.local.entity.toLocal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -33,5 +35,23 @@ class ReminderRepositoryImpl @Inject constructor(
             .catch { e ->
                 emit(Result.Failure(PlantCareError.Internal(e)))
             }
+    }
+
+    override suspend fun saveSchedule(schedule: WateringSchedule): Result<Unit, PlantCareError> {
+        return try {
+            wateringScheduleDao.insertSchedule(schedule.toLocal())
+            Result.Success(Unit)
+        } catch (e: Exception) {
+            Result.Failure(PlantCareError.Internal(e))
+        }
+    }
+
+    override suspend fun removeSchedule(plantId: Int): Result<Unit, PlantCareError> {
+        return try {
+            wateringScheduleDao.deleteSchedule(plantId)
+            Result.Success(Unit)
+        } catch (e: Exception) {
+            Result.Failure(PlantCareError.Internal(e))
+        }
     }
 }

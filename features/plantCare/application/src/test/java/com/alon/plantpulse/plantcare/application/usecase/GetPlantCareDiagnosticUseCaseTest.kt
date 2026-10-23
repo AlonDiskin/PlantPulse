@@ -22,7 +22,7 @@ class GetPlantCareDiagnosticUseCaseTest {
     private val useCase = GetPlantCareDiagnosticUseCase(provider)
 
     @Test
-    fun whenInvoking_WithValidId_ShouldReturnPlantCareDiagnosticDto() = runTest {
+    fun `invoke with valid id should return plant care diagnostic dto`() = runTest {
         // Given
         val plantId = 1
         val plantData = PlantCareData(
@@ -44,7 +44,7 @@ class GetPlantCareDiagnosticUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldMapPlantLightToCorrectPlantLightRange() = runTest {
+    fun `invoke should map plant light to correct plant light range`() = runTest {
         // Given
         val mappings = mapOf(
             PlantLight.FULL to PlantLightRange.FULL,
@@ -71,7 +71,7 @@ class GetPlantCareDiagnosticUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnFailure_WhenProviderThrowsException() = runTest {
+    fun `invoke should return failure when provider throws exception`() = runTest {
         // Given
         val plantId = 1
         val exception = RuntimeException("Data error")

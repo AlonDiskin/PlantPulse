@@ -2,14 +2,13 @@ package com.alon.plantpulse.plantcare.data.impl
 
 import app.cash.turbine.test
 import com.alon.plantpulse.common.application.Result
-import com.alon.plantpulse.plantcare.application.model.AlertSettings
-import com.alon.plantpulse.plantcare.application.model.NotificationSound
-import com.alon.plantpulse.plantcare.application.model.PlantCareError
-import com.alon.plantpulse.plantcare.application.model.RecurrencePattern
-import com.alon.plantpulse.plantcare.application.model.ScheduleResult
+import com.alon.plantpulse.plantcare.application.model.*
 import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import com.alon.plantpulse.plantcare.data.local.entity.WateringScheduleEntity
+import com.alon.plantpulse.plantcare.data.local.entity.toLocal
 import com.google.common.truth.Truth.assertThat
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flow
@@ -33,7 +32,7 @@ class ReminderRepositoryImplTest {
     }
 
     @Test
-    fun whenQueryForSchedule_AndScheduleExist_ShouldReturnFoundResult() = runTest {
+    fun `getSchedule should return Found result when schedule exists`() = runTest {
         // Given: A specific plant ID and a corresponding database entity
         val plantId = 1
         val entity = WateringScheduleEntity(
@@ -41,7 +40,7 @@ class ReminderRepositoryImplTest {
             plantName = "Snake Plant",
             triggerDateTime = LocalDateTime.now(),
             recurrence = RecurrencePattern.None,
-            alertSettings = AlertSettings("Water me", NotificationSound.Default)
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
         )
         every { wateringScheduleDao.getScheduleFlow(plantId) } returns flowOf(entity)
 
@@ -59,7 +58,7 @@ class ReminderRepositoryImplTest {
     }
 
     @Test
-    fun whenQueryForSchedule_AndScheduleDoNotExist_ShouldReturnNotFoundResult() = runTest {
+    fun `getSchedule should return NotFound result when schedule does not exist`() = runTest {
         // Given: A plant ID with no entry in the database
         val plantId = 1
         every { wateringScheduleDao.getScheduleFlow(plantId) } returns flowOf(null)
@@ -77,7 +76,7 @@ class ReminderRepositoryImplTest {
     }
 
     @Test
-    fun whenQueryForSchedule_AndDbThrowsException_ShouldReturnInternalError() = runTest {
+    fun `getSchedule should return internal error when database throws exception`() = runTest {
         // Given: A database error occurs during the flow execution
         val plantId = 1
         val exception = RuntimeException("DB Error")
@@ -94,5 +93,79 @@ class ReminderRepositoryImplTest {
             
             awaitComplete()
         }
+    }
+
+    @Test
+    fun `saveSchedule should return success when dao insert succeeds`() = runTest {
+        // Given
+        val schedule = WateringSchedule(
+            plantId = 1,
+            plantName = "Fern",
+            triggerDateTime = LocalDateTime.now(),
+            recurrence = RecurrencePattern.None,
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
+        )
+        coEvery { wateringScheduleDao.insertSchedule(any()) } returns Unit
+
+        // When
+        val result = repository.saveSchedule(schedule)
+
+        // Then
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        coVerify(exactly = 1) { wateringScheduleDao.insertSchedule(schedule.toLocal()) }
+    }
+
+    @Test
+    fun `saveSchedule should return failure when dao insert throws exception`() = runTest {
+        // Given
+        val schedule = WateringSchedule(
+            plantId = 1,
+            plantName = "Fern",
+            triggerDateTime = LocalDateTime.now(),
+            recurrence = RecurrencePattern.None,
+            alertSettings = AlertSettings("Water me", NotificationSound("uri","title"))
+        )
+        val exception = RuntimeException("Insert failed")
+        coEvery { wateringScheduleDao.insertSchedule(any()) } throws exception
+
+        // When
+        val result = repository.saveSchedule(schedule)
+
+        // Then
+        assertThat(result).isInstanceOf(Result.Failure::class.java)
+        val error = (result as Result.Failure).error
+        assertThat(error).isInstanceOf(PlantCareError.Internal::class.java)
+        assertThat((error as PlantCareError.Internal).error).isEqualTo(exception)
+    }
+
+    @Test
+    fun `removeSchedule should return success when dao delete succeeds`() = runTest {
+        // Given
+        val plantId = 1
+        coEvery { wateringScheduleDao.deleteSchedule(plantId) } returns 1
+
+        // When
+        val result = repository.removeSchedule(plantId)
+
+        // Then
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        coVerify(exactly = 1) { wateringScheduleDao.deleteSchedule(plantId) }
+    }
+
+    @Test
+    fun `removeSchedule should return failure when dao delete throws exception`() = runTest {
+        // Given
+        val plantId = 1
+        val exception = RuntimeException("Delete failed")
+        coEvery { wateringScheduleDao.deleteSchedule(plantId) } throws exception
+
+        // When
+        val result = repository.removeSchedule(plantId)
+
+        // Then
+        assertThat(result).isInstanceOf(Result.Failure::class.java)
+        val error = (result as Result.Failure).error
+        assertThat(error).isInstanceOf(PlantCareError.Internal::class.java)
+        assertThat((error as PlantCareError.Internal).error).isEqualTo(exception)
     }
 }

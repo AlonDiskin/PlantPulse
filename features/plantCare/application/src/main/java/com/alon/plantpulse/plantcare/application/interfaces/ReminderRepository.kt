@@ -3,6 +3,7 @@ package com.alon.plantpulse.plantcare.application.interfaces
 import com.alon.plantpulse.common.application.Result
 import com.alon.plantpulse.plantcare.application.model.PlantCareError
 import com.alon.plantpulse.plantcare.application.model.ScheduleResult
+import com.alon.plantpulse.plantcare.application.model.WateringSchedule
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -22,4 +23,14 @@ interface ReminderRepository {
      * [ScheduleResult.NotFound], or [PlantCareError] if an error occurs during retrieval.
      */
     fun getSchedule(plantId: Int): Flow<Result<ScheduleResult, PlantCareError>>
+
+    /**
+     * Persists or updates a watering schedule.
+     */
+    suspend fun saveSchedule(schedule: WateringSchedule): Result<Unit, PlantCareError>
+
+    /**
+     * Removes a watering schedule for a specific plant.
+     */
+    suspend fun removeSchedule(plantId: Int): Result<Unit, PlantCareError>
 }

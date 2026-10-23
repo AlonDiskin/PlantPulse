@@ -3,6 +3,8 @@ package com.alon.plantpulse.plantcare.featuretest.di
 import android.content.Context
 import android.hardware.SensorManager
 import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkManager
 import com.alon.plantpulse.plantcare.api.PlantCareDataProvider
 import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import dagger.Module
@@ -55,5 +57,17 @@ object TestFeatureProvider {
     @Provides
     fun provideWateringScheduleDao(db: PlantCareTestDatabase): WateringScheduleDao {
         return db.wateringScheduleDao()
+    }
+
+    @Singleton
+    @Provides
+    fun provideWorkManager(): WorkManager {
+        return mockk()
+    }
+
+    @Singleton
+    @Provides
+    fun provideApplicationContext(): Context {
+        return ApplicationProvider.getApplicationContext()
     }
 }

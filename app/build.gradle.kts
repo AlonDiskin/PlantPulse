@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":features:userGarden:di"))
     implementation(project(":features:home:ui"))
     implementation(project(":features:plantCare:di"))
+    implementation(project(":features:common:application"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
