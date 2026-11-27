@@ -56,11 +56,11 @@ class ExistingReminderRescheduledRunner(scenario: ScenarioConfig) : GreenCoffeeT
     @Inject
     lateinit var testDb: PlantCareTestDatabase
     @Inject
-    lateinit var mockWorkManager: WorkManager
+    lateinit var testWorkManager: WorkManager
 
     @Test
     fun test() {
         hiltRule.inject()
-        start(ExistingReminderRescheduledSteps(mockProvider, testDb, mockWorkManager))
+        start(ExistingReminderRescheduledSteps(mockProvider, testDb, testWorkManager))
     }
 }

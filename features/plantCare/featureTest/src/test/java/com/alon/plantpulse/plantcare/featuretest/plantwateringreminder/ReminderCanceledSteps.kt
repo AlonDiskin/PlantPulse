@@ -11,6 +11,11 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.alon.plantpule.plantcare.device.WateringReminderWorker
 import com.alon.plantpulse.common.ui.HiltTestActivity
 import com.alon.plantpulse.common.ui.launchFragmentInHiltContainer
 import com.alon.plantpulse.plantcare.api.PlantCareData
@@ -31,17 +36,16 @@ import com.mauriciotogneri.greencoffee.annotations.Given
 import com.mauriciotogneri.greencoffee.annotations.Then
 import com.mauriciotogneri.greencoffee.annotations.When
 import io.mockk.coEvery
-import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.robolectric.Shadows
 import java.time.LocalDateTime
-import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 class ReminderCanceledSteps(
     private val mockProvider: PlantCareDataProvider,
     private val testDb: PlantCareTestDatabase,
-    private val mockWorkManager: WorkManager
+    private val testWorkManager: WorkManager
 ) : GreenCoffeeSteps() {
 
     private val plantId = 104
@@ -75,6 +79,17 @@ class ReminderCanceledSteps(
             )
         )
         testDb.wateringScheduleDao().insertSchedule(entity)
+        
+        // set the reminder in the test WorkManager
+        val request = OneTimeWorkRequestBuilder<WateringReminderWorker>()
+            .setInitialDelay(24, TimeUnit.HOURS)
+            .build()
+
+        testWorkManager.enqueueUniqueWork(
+            "watering_reminder_$plantId",
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
     }
 
     @When("^he open water reminder scheduler screen for plant$")
@@ -105,7 +120,8 @@ class ReminderCanceledSteps(
         Shadows.shadowOf(Looper.getMainLooper()).idle()
         assertThat(schedule).isNull()
 
-        // 2. Verify WorkManager cancellation
-        verify { mockWorkManager.cancelUniqueWork("watering_reminder_$plantId") }
+        // 2. Verify WorkManager cancellation on the testWorkManager
+        val workInfos = testWorkManager.getWorkInfosForUniqueWork("watering_reminder_$plantId").get()
+        assertThat(workInfos.any { it.state == WorkInfo.State.CANCELLED }).isTrue()
     }
 }

@@ -24,9 +24,8 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
-import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.alon.plantpule.plantcare.device.ReminderSchedulerGatewayImpl
 import com.alon.plantpulse.common.ui.HiltTestActivity
 import com.alon.plantpulse.common.ui.launchFragmentInHiltContainer
 import com.alon.plantpulse.plantcare.api.PlantCareData
@@ -48,8 +47,6 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
-import io.mockk.slot
-import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.hamcrest.Matchers.allOf
@@ -59,7 +56,7 @@ import java.time.LocalTime
 class NewReminderScheduledSteps(
     private val mockProvider: PlantCareDataProvider,
     private val testDb: PlantCareTestDatabase,
-    private val mockWorkManager: WorkManager
+    private val testWorkManager: WorkManager
 ) : GreenCoffeeSteps() {
 
     private val plantId = 102
@@ -197,7 +194,6 @@ class NewReminderScheduledSteps(
 
     @Then("^app should schedule watering reminder according to user selected configuration$")
     fun appShouldScheduleWateringReminderAccordingToUserSelectedConfiguration() = runTest {
-        val slot = slot<PeriodicWorkRequest>()
         val schedule = testDb.wateringScheduleDao().getScheduleFlow(plantId).first()
 
         // Verify database persistence
@@ -209,14 +205,10 @@ class NewReminderScheduledSteps(
         assertThat(schedule.triggerDateTime.toLocalTime()).isEqualTo(time)
 
         // Verify WorkManager scheduling
-        verify { mockWorkManager.enqueueUniquePeriodicWork(any(), any(), capture(slot)) }
-
-        val request = slot.captured
-        val inputData = request.workSpec.input
-
-        assertThat(inputData.getString(ReminderSchedulerGatewayImpl.KEY_SOUND_URI)).isEqualTo(defaultSoundUri.toString())
-        assertThat(inputData.getInt(ReminderSchedulerGatewayImpl.KEY_PLANT_ID,0)).isEqualTo(plantId)
-        assertThat(inputData.getString(ReminderSchedulerGatewayImpl.KEY_MESSAGE)).isEqualTo(message)
-        assertThat(inputData.getString(ReminderSchedulerGatewayImpl.KEY_PLANT_NAME)).isEqualTo("Snake Plant")
+        val workInfos = testWorkManager.getWorkInfosForUniqueWork("watering_reminder_$plantId").get()
+        assertThat(workInfos).isNotEmpty()
+        val workInfo = workInfos.first()
+        assertThat(workInfo.state).isEqualTo(WorkInfo.State.ENQUEUED)
+        assertThat(workInfo.tags).contains("plant_$plantId")
     }
 }

@@ -7,4 +7,6 @@ sealed class PlantCareError {
     object LightSensorNotExist : PlantCareError()
 
     object EmptyReminderMessage : PlantCareError()
+
+    data class PermissionDenied(val error: Throwable) : PlantCareError()
 }

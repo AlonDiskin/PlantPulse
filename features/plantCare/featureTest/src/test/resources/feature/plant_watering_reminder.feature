@@ -43,3 +43,11 @@ Feature: User garden plants water reminder
     When he open water reminder scheduler screen for plant
     And select to cancel reminder
     Then app should cancel the scheduled reminder
+
+  # Rule: reminder notification shown
+
+  @notification-shown
+  Scenario: Reminder notification shown
+    Given user has a scheduled reminder
+    When reminder scheduled time arrive
+    Then device should show notification according to reminder settings

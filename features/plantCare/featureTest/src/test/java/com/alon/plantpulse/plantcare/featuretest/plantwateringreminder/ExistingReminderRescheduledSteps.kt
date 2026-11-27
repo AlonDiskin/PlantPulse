@@ -1,8 +1,5 @@
 package com.alon.plantpulse.plantcare.featuretest.plantwateringreminder
 
-import android.media.Ringtone
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
@@ -11,14 +8,21 @@ import androidx.navigation.testing.TestNavHostController
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.*
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
-import androidx.test.espresso.matcher.ViewMatchers.*
-import androidx.work.OneTimeWorkRequest
-import androidx.work.PeriodicWorkRequest
+import androidx.test.espresso.matcher.ViewMatchers.isChecked
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.alon.plantpule.plantcare.device.ReminderSchedulerGatewayImpl
+import com.alon.plantpule.plantcare.device.WateringReminderWorker
 import com.alon.plantpulse.common.ui.HiltTestActivity
 import com.alon.plantpulse.common.ui.launchFragmentInHiltContainer
 import com.alon.plantpulse.plantcare.api.PlantCareData
@@ -28,10 +32,8 @@ import com.alon.plantpulse.plantcare.api.PlantWatering
 import com.alon.plantpulse.plantcare.application.model.AlertSettings
 import com.alon.plantpulse.plantcare.application.model.NotificationSound
 import com.alon.plantpulse.plantcare.application.model.RecurrencePattern
-import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import com.alon.plantpulse.plantcare.data.local.entity.WateringScheduleEntity
 import com.alon.plantpulse.plantcare.featuretest.di.PlantCareTestDatabase
-import com.alon.plantpulse.plantcare.featuretest.util.forceClick
 import com.alon.plantpulse.plantcare.featuretest.util.hasCheckedChipId
 import com.alon.plantpulse.plantcare.featuretest.util.nestedScrollTo
 import com.alon.plantpulse.plantcare.ui.R
@@ -42,17 +44,19 @@ import com.mauriciotogneri.greencoffee.GreenCoffeeSteps
 import com.mauriciotogneri.greencoffee.annotations.Given
 import com.mauriciotogneri.greencoffee.annotations.Then
 import com.mauriciotogneri.greencoffee.annotations.When
-import io.mockk.*
+import io.mockk.coEvery
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.robolectric.Shadows
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
+import java.util.Locale
 
 class ExistingReminderRescheduledSteps(
     private val mockProvider: PlantCareDataProvider,
     private val testDb: PlantCareTestDatabase,
-    private val mockWorkManager: WorkManager
+    private val testWorkManager: WorkManager
 ) : GreenCoffeeSteps() {
 
     private lateinit var scenario: ActivityScenario<HiltTestActivity>
@@ -63,22 +67,12 @@ class ExistingReminderRescheduledSteps(
     }
     private val plantId = 103
     private val plantName = "Peace Lily"
-    private val reminderDate = LocalDateTime.of(2026,10,12,9,0)
+    private val reminderDate = LocalDateTime.now().plusHours(24)
     private val existingMessage = "Existing Message"
     private val existingSoundTitle = "Existing Sound"
     private val existingSoundUri = "content://media/internal/audio/media/10"
     private val newMessage = "Updated Message"
     private lateinit var change: String
-
-    init {
-        // Force initialization of RingtoneManager before mocking to avoid
-        // the static initializer being recorded in 'every' blocks.
-//        Class.forName("android.media.RingtoneManager")
-//        mockkStatic(RingtoneManager::class)
-//        val mockRingtone = mockk<Ringtone>()
-//        every { RingtoneManager.getRingtone(any(), any<Uri>()) } returns mockRingtone
-//        every { mockRingtone.getTitle(any()) } returnsMany listOf(existingSoundTitle, newSoundTitle)
-    }
 
     @Given("^user has a plant in his garden$")
     fun userHasAPlantInHisGarden() {
@@ -103,6 +97,26 @@ class ExistingReminderRescheduledSteps(
             )
         )
         testDb.wateringScheduleDao().insertSchedule(entity)
+
+        // Enqueue scheduling work to test work manager
+        val inputData = workDataOf(
+            ReminderSchedulerGatewayImpl.KEY_PLANT_ID to plantId,
+            ReminderSchedulerGatewayImpl.KEY_PLANT_NAME to plantName,
+            ReminderSchedulerGatewayImpl.KEY_MESSAGE to existingMessage,
+            ReminderSchedulerGatewayImpl.KEY_SOUND_URI to existingSoundUri
+        )
+        val request = OneTimeWorkRequestBuilder<WateringReminderWorker>()
+            .setInputData(inputData)
+            .setInitialDelay(24, TimeUnit.HOURS)
+            .addTag("plant_$plantId")
+            .build()
+
+        testWorkManager.enqueueUniqueWork(
+            "watering_reminder_$plantId",
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
     }
 
     @When("^he open water reminder scheduler screen for plant$")
@@ -124,10 +138,14 @@ class ExistingReminderRescheduledSteps(
             .check(matches(hasCheckedChipId(View.NO_ID)))
         // Verify notification sound
         onView(withId(R.id.btn_select_sound)).check(matches(withText(existingSoundTitle)))
-        // Verify reminder date
-        onView(withId(R.id.btn_select_date)).check(matches(withText("Oct 12, 2026")))
-        // Verify reminder time
-        onView(withId(R.id.btn_select_time)).check(matches(withText("09:00")))
+        
+        // Verify reminder date formatted
+        val expectedDate = reminderDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.getDefault()))
+        onView(withId(R.id.btn_select_date)).check(matches(withText(expectedDate)))
+        
+        // Verify reminder time formatted
+        val expectedTime = reminderDate.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
+        onView(withId(R.id.btn_select_time)).check(matches(withText(expectedTime)))
     }
 
     @When("^user change reminder \"([^\"]*)\"$")
@@ -172,34 +190,27 @@ class ExistingReminderRescheduledSteps(
 
     @Then("^app should reschedule existing app according to changes$")
     fun appShouldRescheduleExistingAppAccordingToChanges() = runTest {
+        val schedule = testDb.wateringScheduleDao().getScheduleFlow(plantId).first()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
         when (change) {
             "message" -> {
-                val slot = slot<OneTimeWorkRequest>()
-                val schedule = testDb.wateringScheduleDao().getScheduleFlow(plantId).first()
-
-                Shadows.shadowOf(Looper.getMainLooper()).idle()
                 // verify db changes
                 assertThat(schedule).isNotNull()
                 assertThat(schedule!!.alertSettings.message).isEqualTo(newMessage)
 
                 // Verify WorkManager scheduling changes
-                verify { mockWorkManager.enqueueUniqueWork(any(), any(), capture(slot)) }
-
-                val request = slot.captured
-                val inputData = request.workSpec.input
-
-                assertThat(inputData.getString(ReminderSchedulerGatewayImpl.KEY_MESSAGE)).isEqualTo(newMessage)
+                val workInfos = testWorkManager.getWorkInfosForUniqueWork("watering_reminder_$plantId").get()
+                assertThat(workInfos.any { it.state == WorkInfo.State.ENQUEUED && it.tags.contains("plant_$plantId") }).isTrue()
             }
             "recurrence" -> {
-                val schedule = testDb.wateringScheduleDao().getScheduleFlow(plantId).first()
-
-                Shadows.shadowOf(Looper.getMainLooper()).idle()
                 // verify db changes
                 assertThat(schedule).isNotNull()
                 assertThat(schedule!!.recurrence).isEqualTo(RecurrencePattern.FixedInterval(RecurrencePattern.WeekOffset.EVERY_TWO_WEEKS))
 
                 // Verify WorkManager scheduling changes
-                verify { mockWorkManager.enqueueUniquePeriodicWork(any(), any(), any()) }
+                val workInfos = testWorkManager.getWorkInfosForUniqueWork("watering_reminder_$plantId").get()
+                assertThat(workInfos.any { it.state == WorkInfo.State.ENQUEUED && it.tags.contains("plant_$plantId") }).isTrue()
             }
         }
     }

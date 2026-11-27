@@ -1,8 +1,16 @@
 package com.alon.plantpulse.plantcare.ui.controller
 
+import android.Manifest
+import android.app.Activity
+import android.app.Application
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import android.os.Looper
+import android.provider.Settings
 import android.view.View
 import android.widget.EditText
+import androidx.activity.result.ActivityResult
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -15,6 +23,10 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.intent.Intents
+import androidx.test.espresso.intent.Intents.intended
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers
@@ -47,7 +59,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
+import org.robolectric.shadows.ShadowDialog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -382,5 +396,220 @@ class WateringReminderFragmentTest {
 
         // Then
         onView(withText(R.string.error_message_empty_reminder_message)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `show dialog for notifications permission when permission not granted`() {
+        // Given notifications are disabled in the system
+        val notificationManager = ApplicationProvider.getApplicationContext<Context>()
+            .getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When fragment is launched (re-launching to ensure checkAndRequestNotificationPermission is called with new state)
+        launchFragmentInHiltContainer<WateringReminderFragment>(navController = navController)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then custom permission required dialog is shown
+        onView(withText(R.string.title_notifications_required))
+            .inRoot(isDialog())
+            .check(matches(isDisplayed()))
+        onView(withText(R.string.message_feature_is_unavailable))
+            .inRoot(isDialog())
+            .check(matches(isDisplayed()))
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `launch app settings when user select to config notifications permission from dialog`() {
+        // Given notifications are disabled in the system
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        Intents.init()
+
+        // When fragment is launched
+        launchFragmentInHiltContainer<WateringReminderFragment>(navController = navController)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When user select "Open Settings" in the dialog
+        onView(withText(R.string.dialog_notification_permission_positive))
+            .inRoot(isDialog())
+            .perform(click())
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then verify intent to app notification settings is launched
+        intended(allOf(
+            hasAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS),
+            hasExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        ))
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        Intents.release()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `close fragment and navigate back when user deny to allow notifications permission from dialog`() {
+        // Given notifications are disabled in the system
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When fragment is launched
+        launchFragmentInHiltContainer<WateringReminderFragment>(navController = navController)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When user select "Not Now" in the dialog
+        onView(withText(R.string.dialog_notification_permission_negative))
+            .inRoot(isDialog())
+            .perform(click())
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then verify navigation back
+        assertThat(navController.currentDestination?.id).isEqualTo(R.id.plantCareDialog)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `do not show dialog for notifications permission when permission granted`() {
+        // Given notifications are enabled in the system
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(true)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When fragment is launched
+        launchFragmentInHiltContainer<WateringReminderFragment>(navController = navController)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then dialog should not be shown
+        assertThat(ShadowDialog.getLatestDialog()).isNull()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `close dialog when user return to fragment after allowing notifications permission in app settings`() {
+        // Given
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(true)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When
+        scenario.onActivity { activity ->
+            val fragment = activity.supportFragmentManager.fragments.first()!! as WateringReminderFragment
+            val callback = fragment.notificationSettingsLauncherCallback
+
+            callback(ActivityResult(Activity.RESULT_OK, null))
+        }
+
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        assertThat(ShadowDialog.getLatestDialog()).isNull()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun `show dialog when user do not allow notifications permission in settings and return to fragment`() {
+        // Given
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When
+        scenario.onActivity { activity ->
+            val fragment = activity.supportFragmentManager.fragments.first()!! as WateringReminderFragment
+            val callback = fragment.notificationSettingsLauncherCallback
+
+            callback(ActivityResult(Activity.RESULT_OK, null))
+        }
+
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        onView(withText(R.string.title_notifications_required))
+            .inRoot(isDialog())
+            .check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun `do not show dialog when user do not allow notifications permission in settings and return to fragment while system permission ui showing`() {
+        // Given
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+
+        scenario.onActivity { activity ->
+            val fragment = activity.supportFragmentManager.fragments.first()!! as WateringReminderFragment
+            val callback = fragment.notificationSettingsLauncherCallback
+
+            fragment.isSystemPermissionDialogShowing = true
+
+            // When
+            callback(ActivityResult(Activity.RESULT_OK, null))
+        }
+
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        assertThat(ShadowDialog.getLatestDialog()).isNull()
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
+    fun `show system permission request ui when notifications posting permission is not granted and user has not yet decline it`() {
+        // Given
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When
+        launchFragmentInHiltContainer<WateringReminderFragment>(navController = navController)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        val shadowApp = Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>())
+        val nextIntent = shadowApp.nextStartedActivity
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        assertThat(nextIntent).isNotNull()
+        assertThat(nextIntent.action).isEqualTo("android.content.pm.action.REQUEST_PERMISSIONS")
+
+        val permissions = nextIntent.getStringArrayExtra("android.content.pm.extra.REQUEST_PERMISSIONS_NAMES")
+        assertThat(permissions).asList().contains(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.TIRAMISU])
+    fun `show permission dialog when user declined notifications posting permission`() {
+        // Given
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        Shadows.shadowOf(notificationManager).setNotificationsEnabled(false)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When
+        scenario.onActivity { activity ->
+            val fragment = activity.supportFragmentManager.fragments.first()!! as WateringReminderFragment
+            val callback = fragment.requestPermissionLauncherCallback
+
+            callback(false)
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        onView(withText(R.string.title_notifications_required))
+            .inRoot(isDialog())
+            .check(matches(isDisplayed()))
     }
 }

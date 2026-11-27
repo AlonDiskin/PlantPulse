@@ -56,11 +56,11 @@ class ReminderCanceledRunner(scenario: ScenarioConfig) : GreenCoffeeTest(scenari
     @Inject
     lateinit var testDb: PlantCareTestDatabase
     @Inject
-    lateinit var mockWorkManager: WorkManager
+    lateinit var testWorkManager: WorkManager
 
     @Test
     fun test() {
         hiltRule.inject()
-        start(ReminderCanceledSteps(mockProvider, testDb, mockWorkManager))
+        start(ReminderCanceledSteps(mockProvider, testDb, testWorkManager))
     }
 }

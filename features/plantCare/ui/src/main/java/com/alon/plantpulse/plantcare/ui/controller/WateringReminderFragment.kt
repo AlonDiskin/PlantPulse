@@ -1,12 +1,19 @@
 package com.alon.plantpulse.plantcare.ui.controller
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
 import androidx.core.widget.doAfterTextChanged
-import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -21,6 +28,7 @@ import com.alon.plantpulse.plantcare.ui.viewmodel.NotificationSoundsPickerViewMo
 import com.alon.plantpulse.plantcare.ui.viewmodel.WateringReminderViewModel
 import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -43,6 +51,34 @@ class WateringReminderFragment : Fragment() {
     private val viewModel: WateringReminderViewModel by viewModels()
     private var _binding: FragmentWateringReminderBinding? = null
     private val binding get() = _binding!!
+    private var permissionDialog: androidx.appcompat.app.AlertDialog? = null
+
+    @VisibleForTesting
+    var isSystemPermissionDialogShowing = false
+    @VisibleForTesting
+    val requestPermissionLauncherCallback: (Boolean) -> Unit = { isGranted ->
+        isSystemPermissionDialogShowing = false
+
+        if (isGranted && isNotificationsEnabled()) {
+            onNotificationPermissionGranted()
+        } else {
+            showPermissionRequiredDialog()
+        }
+    }
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission(),requestPermissionLauncherCallback)
+    @VisibleForTesting
+    val notificationSettingsLauncherCallback: (ActivityResult) -> Unit = {
+        if (isNotificationsEnabled()) {
+            onNotificationPermissionGranted()
+        } else {
+            if (!isSystemPermissionDialogShowing) {
+                showPermissionRequiredDialog()
+            }
+        }
+    }
+    private val notificationSettingsLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult(),notificationSettingsLauncherCallback)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,7 +92,67 @@ class WateringReminderFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        checkAndRequestNotificationPermission()
+    }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+        permissionDialog?.dismiss()
+        permissionDialog = null
+    }
+
+    fun checkAndRequestNotificationPermission() {
+        if (isNotificationsEnabled()) {
+            onNotificationPermissionGranted()
+            return
+        }
+
+        println("SUKA 1")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            println("SUKA 2")
+            isSystemPermissionDialogShowing = true
+            requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            println("SUKA 3")
+            showPermissionRequiredDialog()
+        }
+    }
+
+    private fun isNotificationsEnabled(): Boolean {
+        return NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()
+    }
+
+    private fun openAppNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
+        }
+
+        notificationSettingsLauncher.launch(intent)
+    }
+
+    private fun showPermissionRequiredDialog() {
+        if (!isAdded || (permissionDialog?.isShowing ?: false)) return
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.title_notifications_required))
+            .setMessage(getString(R.string.message_feature_is_unavailable))
+            .setPositiveButton(getString(R.string.dialog_notification_permission_positive)) { _, _ ->
+                openAppNotificationSettings()
+            }
+            .setNegativeButton(getString(R.string.dialog_notification_permission_negative), { _, _ ->
+                closeFragment()
+            })
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun onNotificationPermissionGranted() {
+        // Proceed with the notification-dependent feature
+        setView()
+    }
+
+    private fun setView() {
         // Set the view model state observers
         setViewModelObservers()
 
@@ -69,11 +165,6 @@ class WateringReminderFragment : Fragment() {
         setSoundSelectionListener()
         setSaveReminderListener()
         setCancelReminderListener()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     private fun setViewModelObservers() {

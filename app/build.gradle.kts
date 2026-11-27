@@ -99,4 +99,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.uiautomator)
     androidTestImplementation(libs.mockk.android)
     androidTestImplementation("org.hamcrest:hamcrest:2.2")
+    androidTestImplementation(libs.androidx.work.runtime.ktx)
+    androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation("androidx.hilt:hilt-work:1.2.0")
+    kspAndroidTest("androidx.hilt:hilt-compiler:1.2.0")
 }
