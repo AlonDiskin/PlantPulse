@@ -1,5 +1,8 @@
 package com.alon.plantpulse.di
 
+import com.alon.plantpulse.common.application.DefaultDispatcher
+import com.alon.plantpulse.common.application.IoDispatcher
+import com.alon.plantpulse.common.application.MainDispatcher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -12,9 +15,18 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DispatcherModule {
 
-    // Upon any new dispatchers being added, move module to common:di
-    // and add Qualifiers annotations
+    @DefaultDispatcher
     @Provides
     @Singleton
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @IoDispatcher
+    @Provides
+    @Singleton
+    fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @MainDispatcher
+    @Provides
+    @Singleton
+    fun provideMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 }

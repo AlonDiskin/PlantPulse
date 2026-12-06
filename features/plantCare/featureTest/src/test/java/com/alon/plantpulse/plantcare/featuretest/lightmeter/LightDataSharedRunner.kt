@@ -3,7 +3,7 @@ package com.alon.plantpulse.plantcare.featuretest.lightmeter
 import android.hardware.SensorManager
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.alon.plantpulse.plantcare.api.PlantCareDataProvider
-import com.alon.plantpulse.plantcare.di.AppSensorsModule
+import com.alon.plantpulse.plantcare.di.PlantCareAppModule
 import com.mauriciotogneri.greencoffee.GreenCoffeeConfig
 import com.mauriciotogneri.greencoffee.GreenCoffeeTest
 import com.mauriciotogneri.greencoffee.ScenarioConfig
@@ -20,7 +20,7 @@ import org.robolectric.annotation.LooperMode
 import javax.inject.Inject
 
 @HiltAndroidTest
-@UninstallModules(AppSensorsModule::class)
+@UninstallModules(PlantCareAppModule::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @LooperMode(LooperMode.Mode.PAUSED)
 @Config(application = HiltTestApplication::class)

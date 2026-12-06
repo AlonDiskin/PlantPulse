@@ -4,6 +4,7 @@ import com.alon.plantpulse.common.application.Result
 import com.alon.plantpulse.plantcare.api.PlantCareData
 import com.alon.plantpulse.plantcare.api.PlantCareDataProvider
 import com.alon.plantpulse.plantcare.api.PlantLight
+import com.alon.plantpulse.plantcare.api.PlantWatering
 import com.alon.plantpulse.plantcare.application.model.PlantCareError
 import com.alon.plantpulse.plantcare.domain.PlantLightRange
 import com.google.common.truth.Truth.assertThat
@@ -21,13 +22,14 @@ class GetPlantCareDiagnosticUseCaseTest {
     private val useCase = GetPlantCareDiagnosticUseCase(provider)
 
     @Test
-    fun whenInvoking_WithValidId_ShouldReturnPlantCareDiagnosticDto() = runTest {
+    fun `invoke with valid id should return plant care diagnostic dto`() = runTest {
         // Given
         val plantId = 1
         val plantData = PlantCareData(
             id = plantId,
             commonName = "Snake Plant",
-            light = PlantLight.SHADE
+            light = PlantLight.SHADE,
+            watering = PlantWatering.LOW
         )
         coEvery { provider.providePlantCareData(plantId) } returns plantData
 
@@ -42,7 +44,7 @@ class GetPlantCareDiagnosticUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldMapPlantLightToCorrectPlantLightRange() = runTest {
+    fun `invoke should map plant light to correct plant light range`() = runTest {
         // Given
         val mappings = mapOf(
             PlantLight.FULL to PlantLightRange.FULL,
@@ -55,7 +57,8 @@ class GetPlantCareDiagnosticUseCaseTest {
             val plantData = PlantCareData(
                 id = plantId,
                 commonName = "Test Plant",
-                light = inputLight
+                light = inputLight,
+                watering = PlantWatering.LOW
             )
             coEvery { provider.providePlantCareData(plantId) } returns plantData
 
@@ -68,7 +71,7 @@ class GetPlantCareDiagnosticUseCaseTest {
     }
 
     @Test
-    fun whenInvoking_ShouldReturnFailure_WhenProviderThrowsException() = runTest {
+    fun `invoke should return failure when provider throws exception`() = runTest {
         // Given
         val plantId = 1
         val exception = RuntimeException("Data error")

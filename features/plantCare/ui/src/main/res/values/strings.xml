@@ -5,4 +5,19 @@
     <string name="message_wait_for_data">Please wait for data to load before sharing</string>
     <string name="share_diagnostic_text">Light diagnostic for %1$s: %2$s lux (%3$s status). Recommended range: %4$s.</string>
     <string name="instructions_light_meter">Point front camera at light source</string>
+    <string name="date_format_pattern">MMM dd, yyyy</string>
+    <string name="time_format_pattern">HH:mm</string>
+    <string name="recurrence_every_week">Every week</string>
+    <string name="recurrence_every_two_weeks">Every 2 weeks</string>
+    <string name="recurrence_every_three_weeks">Every 3 weeks</string>
+    <string name="select_watering_date">Select watering date</string>
+    <string name="select_watering_time">Select watering time</string>
+    <!-- features/plantCare/ui/src/main/res/values/strings.xml -->
+    <string name="watering_recommendation">Recommended: Every %1$d&#8211;%2$d days</string>
+    <string name="message_reminder_rescheduled">Reimnder changes saved!</string>
+    <string name="error_message_empty_reminder_message">Reminder message can not be empty!</string>
+    <string name="title_notifications_required">Notifications Required</string>
+    <string name="message_feature_is_unavailable">"This feature is unavailable until you allow notifications. You can enable them anytime in your device settings."</string>
+    <string name="dialog_notification_permission_positive">Open Settings</string>
+    <string name="dialog_notification_permission_negative">Not Now</string>
 </resources>

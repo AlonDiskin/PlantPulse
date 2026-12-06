@@ -140,9 +140,7 @@ class LightMeterFragmentTest {
         val state = PlantCareDiagnosticUiState(error = error)
 
         // When
-        scenario.onActivity {
-            plantDiagnosticLiveData.value = state
-        }
+        plantDiagnosticLiveData.value = state
         Shadows.shadowOf(Looper.getMainLooper()).idle()
 
         // Then
@@ -156,9 +154,7 @@ class LightMeterFragmentTest {
         val state = LightMeterStatusUiState(error = error)
 
         // When
-        scenario.onActivity {
-            meterStatusLiveData.value = state
-        }
+        meterStatusLiveData.value = state
         Shadows.shadowOf(Looper.getMainLooper()).idle()
 
         // Then

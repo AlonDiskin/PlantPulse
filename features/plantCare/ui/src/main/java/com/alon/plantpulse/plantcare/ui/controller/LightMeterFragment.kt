@@ -99,15 +99,23 @@ class LightMeterFragment : Fragment() {
     }
 
     private fun showErrorNotification(error: PlantCareError) {
-        val message = when (error) {
-            is PlantCareError.Internal -> getString(R.string.error_message_internal_error)
-            is PlantCareError.LightSensorNotExist -> getString(R.string.error_message_light_sensor_not_exist)
+        when (error) {
+            is PlantCareError.Internal -> {
+                errorSnackbar = Snackbar.make(binding.root,
+                    R.string.error_message_internal_error,
+                    Snackbar.LENGTH_INDEFINITE)
+                errorSnackbar?.show()
+            }
+            is PlantCareError.LightSensorNotExist -> {
+                errorSnackbar = Snackbar.make(binding.root,
+                    R.string.error_message_light_sensor_not_exist,
+                    Snackbar.LENGTH_INDEFINITE)
+                errorSnackbar?.show()
+            }
+            else -> {
+                // Should not handle other errors
+            }
         }
-
-        if (errorSnackbar?.isShown == true) return
-
-        errorSnackbar = Snackbar.make(binding.root, message, Snackbar.LENGTH_INDEFINITE)
-        errorSnackbar?.show()
     }
 
     override fun onDestroyView() {
