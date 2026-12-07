@@ -22,3 +22,9 @@ data class LightDiagnostic(
     val lux: Float,
     val status: LightStatus
 )
+
+data class PlantLightDiagnostic(
+    val id: Int,
+    val lux: Float,
+    val status: LightStatus
+)

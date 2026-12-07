@@ -1,8 +1,10 @@
 package com.alon.plantpulse.plantcare.di
 
+import com.alon.plantpulse.plantcare.application.interfaces.PlantLightDiagnosticRepository
 import com.alon.plantpulse.plantcare.application.interfaces.ReminderRepository
 import com.alon.plantpulse.plantcare.application.interfaces.NotificationSoundRepository
 import com.alon.plantpulse.plantcare.data.impl.NotificationSoundRepositoryImpl
+import com.alon.plantpulse.plantcare.data.impl.PlantLightDiagnosticRepositoryImpl
 import com.alon.plantpulse.plantcare.data.impl.ReminderRepositoryImpl
 import dagger.Binds
 import dagger.Module
@@ -21,5 +23,9 @@ abstract class DataModule {
     @Singleton
     @Binds
     abstract fun bindNotificationRepository(impl: NotificationSoundRepositoryImpl): NotificationSoundRepository
+
+    @Singleton
+    @Binds
+    abstract fun bindPlantLightDiagnosticRepository(impl: PlantLightDiagnosticRepositoryImpl): PlantLightDiagnosticRepository
 
 }

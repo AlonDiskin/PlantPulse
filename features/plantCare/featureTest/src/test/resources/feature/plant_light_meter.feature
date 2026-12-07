@@ -27,3 +27,12 @@ Feature: User garden plants light measuring
     Given user has a plant in garden
     When he open plant light meter screen
     Then app should show user instructions for light meter usage
+
+  # Rule: enable light meter reading saving
+
+  @data-saved
+  Scenario: Light measurement saved
+    Given user has a plant in garden
+    When he open plant light meter screen
+    And select to save the measured light data
+    Then app should save data

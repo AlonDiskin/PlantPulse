@@ -27,3 +27,12 @@ data class PlantCareDiagnosticUiState(
     val recommendedRange: String = "",
     val error: PlantCareError? = null
 )
+
+/**
+ * UI state for the diagnostic saving operation.
+ */
+data class SaveDiagnosticUiState(
+    val isSuccess: Boolean = false,
+    val error: PlantCareError? = null,
+    val isLoading: Boolean = false
+)

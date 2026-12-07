@@ -13,6 +13,7 @@ import com.alon.plantpulse.common.application.DefaultDispatcher
 import com.alon.plantpulse.common.application.IoDispatcher
 import com.alon.plantpulse.common.application.MainDispatcher
 import com.alon.plantpulse.plantcare.api.PlantCareDataProvider
+import com.alon.plantpulse.plantcare.data.local.dao.PlantLightDiagnosticDao
 import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import dagger.Module
 import dagger.Provides
@@ -73,6 +74,12 @@ object TestFeatureProvider {
     @Provides
     fun provideWateringScheduleDao(db: PlantCareTestDatabase): WateringScheduleDao {
         return db.wateringScheduleDao()
+    }
+
+    @Singleton
+    @Provides
+    fun providePlantLightDiagnosticDao(db: PlantCareTestDatabase): PlantLightDiagnosticDao {
+        return db.plantLightDiagnosticDao()
     }
 
     @Provides
