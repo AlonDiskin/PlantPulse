@@ -42,6 +42,7 @@ dependencies {
     api(project(":features:plantCare:device"))
     api(project(":features:plantCare:api"))
     api(project(":features:plantCare:data"))
+    api(project(":features:userGarden:api"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

@@ -27,9 +27,10 @@ data class UserPlantDetailDto(val id: Int,
                               val rowSpacing: RowSpacing?,
                               val sunCare: PlantSunCare?,
                               val waterCare: PlantWaterCare?,
-                              val directions: String)
+                              val directions: String,
+                              val plantCareStats: PlantCareStatsDto? = null)
 
-fun PlantEntity.toUserPlantDetailDto() = UserPlantDetailDto(
+fun PlantEntity.toUserPlantDetailDto(plantCareStats: PlantCareStatsDto? = null) = UserPlantDetailDto(
     id = id,
     commonName = commonName,
     scientificName = scientificName,
@@ -45,5 +46,6 @@ fun PlantEntity.toUserPlantDetailDto() = UserPlantDetailDto(
     rowSpacing = rowSpacing,
     sunCare = sunCare,
     waterCare = waterCare,
-    directions = directions
+    directions = directions,
+    plantCareStats = plantCareStats
 )

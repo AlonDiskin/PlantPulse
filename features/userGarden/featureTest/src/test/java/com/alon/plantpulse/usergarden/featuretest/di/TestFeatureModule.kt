@@ -2,6 +2,7 @@ package com.alon.plantpulse.usergarden.featuretest.di
 
 import android.content.Context
 import androidx.room.Room
+import com.alon.plantpulse.usergarden.api.PlantCareStatsDataProvider
 import com.alon.plantpulse.usergarden.data.local.PlantDao
 import com.alon.plantpulse.usergarden.data.local.UserPlantDao
 import com.alon.plantpulse.usergarden.featuretest.util.TestDatabase
@@ -48,6 +49,12 @@ object TestFeatureModule {
     @Singleton
     @Provides
     fun provideUserGardenNavigator(): UserGardenNavigator {
+        return mockk()
+    }
+
+    @Singleton
+    @Provides
+    fun providePlantCareStatsDataProvider(): PlantCareStatsDataProvider {
         return mockk()
     }
 }

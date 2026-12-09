@@ -22,6 +22,8 @@ data class UserPlantDetailUiState(
     val maturityTime: String = "",
     val bloomSeason: String = "",
     val directions: String = "",
+    val lastLightDiagnosticStatus: String? = null,
+    val hasWateringReminder: Boolean = false,
     val error: UserGardenError? = null
 )
 
@@ -39,7 +41,9 @@ fun UserPlantDetailDto.toUiState(): UserPlantDetailUiState {
         matureHeight = matureHeight?.let { "${it.min}-${it.max} in" } ?: "",
         maturityTime = daysToMaturity?.let { "${it.min}-${it.max} days" } ?: "",
         bloomSeason = bloomSeason?.name ?: "",
-        directions = directions
+        directions = directions,
+        lastLightDiagnosticStatus = plantCareStats?.lastLightDiagnosticStatus,
+        hasWateringReminder = plantCareStats?.hasWateringReminder ?: false
     )
 }
 

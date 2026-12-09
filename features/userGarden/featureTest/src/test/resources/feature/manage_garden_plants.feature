@@ -64,5 +64,17 @@ Feature: User garden plants adding
       | herb       | warm   | full     | low        |
       | fruit      | cool   | partial  | high       |
 
+  # Rule: Show plant care stats in detail
+
+  @plant-care-stats-shown
+  Scenario: Plant care stats shown
+    Given user has a plant in his garden
+    And a saved light diagnostic reading
+    And a scheduled watering reminder
+    When he open this plant detail screen
+    Then app should show light diagnostic status in detail screen
+    Then app should show reminder existence indication in detail screen
+
+
 
 

@@ -17,6 +17,7 @@ kotlin {
 dependencies {
     // Project modules
     implementation(project(":features:userGarden:domain"))
+    implementation(project(":features:userGarden:api"))
     api(project(":features:common:application"))
 
     // Kotlin flow
