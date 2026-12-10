@@ -20,4 +20,7 @@
     <string name="message_feature_is_unavailable">"This feature is unavailable until you allow notifications. You can enable them anytime in your device settings."</string>
     <string name="dialog_notification_permission_positive">Open Settings</string>
     <string name="dialog_notification_permission_negative">Not Now</string>
+    <string name="content_description_save_diagnostic">Save diagnostic</string>
+    <string name="content_description_share_diagnostic">Share diagnostic</string>
+    <string name="message_diagnostic_saved">Light diagnostic saved successfully!</string>
 </resources>

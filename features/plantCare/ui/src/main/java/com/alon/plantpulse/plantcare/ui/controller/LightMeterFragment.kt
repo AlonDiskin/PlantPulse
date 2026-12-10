@@ -45,6 +45,7 @@ class LightMeterFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.btnSave.isEnabled = false
         setupObservers()
         setupListeners()
     }
@@ -60,11 +61,21 @@ class LightMeterFragment : Fragment() {
         viewModel.meterStatus.observe(viewLifecycleOwner) { state ->
             binding.meterStatus = state
             
+            // Enable save button once we have diagnostic data
+            binding.btnSave.isEnabled = state.error == null && state.status.isNotEmpty()
+
             // Update the gauge progress
-            // Parsing the luxValue back to Int for the ProgressBar
             val lux = state.luxValue.replace(",", "").toIntOrNull() ?: 0
             binding.pbLuxMeter.progress = lux
 
+            state.error?.let { showErrorNotification(it) }
+        }
+
+        // Observe saving operation status
+        viewModel.saveDiagnosticState.observe(viewLifecycleOwner) { state ->
+            if (state.isSuccess) {
+                Toast.makeText(requireContext(), R.string.message_diagnostic_saved, Toast.LENGTH_SHORT).show()
+            }
             state.error?.let { showErrorNotification(it) }
         }
     }
@@ -79,6 +90,10 @@ class LightMeterFragment : Fragment() {
             } else {
                 shareDiagnostic(diagnostic, status)
             }
+        }
+
+        binding.onSaveClickListener = View.OnClickListener {
+            viewModel.saveCurrentDiagnostic()
         }
     }
 

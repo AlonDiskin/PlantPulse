@@ -59,6 +59,12 @@ object TestAppModule {
         return db.wateringScheduleDao()
     }
 
+    @Singleton
+    @Provides
+    fun providePlantLightDiagnosticDao(db: TestDatabase): com.alon.plantpulse.plantcare.data.local.dao.PlantLightDiagnosticDao {
+        return db.plantLightDiagnosticDao()
+    }
+
     @Provides
     @Singleton
     fun provideWorkManager(@ApplicationContext context: Context, workerFactory: HiltWorkerFactory): WorkManager {

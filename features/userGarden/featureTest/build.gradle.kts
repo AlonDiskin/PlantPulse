@@ -46,6 +46,7 @@ android {
 dependencies {
     // Project modules
     implementation(project(":features:userGarden:di"))
+    implementation(project(":features:userGarden:api"))
 
     // Android core
     implementation(libs.androidx.core.ktx)

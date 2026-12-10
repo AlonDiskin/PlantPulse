@@ -9,13 +9,17 @@ import com.alon.plantpulse.plantcare.application.model.LightDiagnostic
 import com.alon.plantpulse.plantcare.application.model.LightStatus
 import com.alon.plantpulse.plantcare.application.model.PlantCareDiagnosticDto
 import com.alon.plantpulse.plantcare.application.model.PlantCareError
+import com.alon.plantpulse.plantcare.application.model.PlantLightDiagnostic
 import com.alon.plantpulse.plantcare.application.usecase.DiagnosePlantLightUseCase
 import com.alon.plantpulse.plantcare.application.usecase.GetPlantCareDiagnosticUseCase
+import com.alon.plantpulse.plantcare.application.usecase.SaveLightDiagnosticUseCase
 import com.alon.plantpulse.plantcare.domain.PlantLightRange
 import com.alon.plantpulse.plantcare.ui.model.LightMeterStatusUiState
 import com.alon.plantpulse.plantcare.ui.model.PlantCareDiagnosticUiState
+import com.alon.plantpulse.plantcare.ui.model.SaveDiagnosticUiState
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -24,6 +28,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
@@ -47,6 +52,7 @@ class LightMeterViewModelTest {
 
     private val diagnosePlantLightUseCase: DiagnosePlantLightUseCase = mockk()
     private val getPlantCareDiagnosticUseCase: GetPlantCareDiagnosticUseCase = mockk()
+    private val saveLightDiagnosticUseCase: SaveLightDiagnosticUseCase = mockk()
     private val plantId = 1
     private val savedStateHandle = SavedStateHandle(mapOf("plantId" to plantId))
 
@@ -78,7 +84,7 @@ class LightMeterViewModelTest {
         val observer = mockk<Observer<PlantCareDiagnosticUiState>>(relaxed = true)
 
         // When
-        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, savedStateHandle)
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
         viewModel.plantDiagnostic.observeForever(observer)
 
         // Then
@@ -102,7 +108,7 @@ class LightMeterViewModelTest {
         val observer = mockk<Observer<LightMeterStatusUiState>>(relaxed = true)
 
         // When
-        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, savedStateHandle)
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
         viewModel.meterStatus.observeForever(observer)
 
         // Then
@@ -125,7 +131,7 @@ class LightMeterViewModelTest {
         val observer = mockk<Observer<PlantCareDiagnosticUiState>>(relaxed = true)
 
         // When
-        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, savedStateHandle)
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
         viewModel.plantDiagnostic.observeForever(observer)
 
         // Then
@@ -143,12 +149,74 @@ class LightMeterViewModelTest {
         val observer = mockk<Observer<LightMeterStatusUiState>>(relaxed = true)
 
         // When
-        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, savedStateHandle)
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
         viewModel.meterStatus.observeForever(observer)
 
         // Then
         assertThat(viewModel.meterStatus.value?.error).isEqualTo(error)
         
         viewModel.meterStatus.removeObserver(observer)
+    }
+
+    @Test
+    fun saveCurrentDiagnostic_WhenDataAvailable_ShouldInvokeUseCaseAndReturnSuccess() = runTest {
+        // Given
+        val diagnostic = LightDiagnostic(lux = 1000f, status = LightStatus.SUFFICIENT)
+        val expectedSaveData = PlantLightDiagnostic(id = plantId, lux = 1000f, status = LightStatus.SUFFICIENT)
+        every { diagnosePlantLightUseCase(plantId) } returns flowOf(Result.Success(diagnostic))
+        coEvery { saveLightDiagnosticUseCase(expectedSaveData) } returns Result.Success(Unit)
+        
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
+        val observer = mockk<Observer<SaveDiagnosticUiState>>(relaxed = true)
+        viewModel.saveDiagnosticState.observeForever(observer)
+
+        // When
+        viewModel.saveCurrentDiagnostic()
+
+        // Then
+        verify { observer.onChanged(SaveDiagnosticUiState(isLoading = true)) }
+        verify { observer.onChanged(SaveDiagnosticUiState(isSuccess = true)) }
+        assertThat(viewModel.saveDiagnosticState.value?.isSuccess).isTrue()
+        coVerify(exactly = 1) { saveLightDiagnosticUseCase(expectedSaveData) }
+        
+        viewModel.saveDiagnosticState.removeObserver(observer)
+    }
+
+    @Test
+    fun saveCurrentDiagnostic_WhenUseCaseFails_ShouldReturnError() = runTest {
+        // Given
+        val diagnostic = LightDiagnostic(lux = 1000f, status = LightStatus.SUFFICIENT)
+        val expectedSaveData = PlantLightDiagnostic(id = plantId, lux = 1000f, status = LightStatus.SUFFICIENT)
+        val error = PlantCareError.Internal(Exception("Save failed"))
+        every { diagnosePlantLightUseCase(plantId) } returns flowOf(Result.Success(diagnostic))
+        coEvery { saveLightDiagnosticUseCase(expectedSaveData) } returns Result.Failure(error)
+        
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
+        val observer = mockk<Observer<SaveDiagnosticUiState>>(relaxed = true)
+        viewModel.saveDiagnosticState.observeForever(observer)
+
+        // When
+        viewModel.saveCurrentDiagnostic()
+
+        // Then
+        verify { observer.onChanged(SaveDiagnosticUiState(isLoading = true)) }
+        verify { observer.onChanged(SaveDiagnosticUiState(error = error)) }
+        assertThat(viewModel.saveDiagnosticState.value?.error).isEqualTo(error)
+        coVerify(exactly = 1) { saveLightDiagnosticUseCase(expectedSaveData) }
+        
+        viewModel.saveDiagnosticState.removeObserver(observer)
+    }
+
+    @Test
+    fun saveCurrentDiagnostic_WhenNoDataAvailable_ShouldDoNothing() = runTest {
+        // Given
+        every { diagnosePlantLightUseCase(plantId) } returns flowOf()
+        viewModel = LightMeterViewModel(diagnosePlantLightUseCase, getPlantCareDiagnosticUseCase, saveLightDiagnosticUseCase, savedStateHandle)
+        
+        // When
+        viewModel.saveCurrentDiagnostic()
+
+        // Then
+        coVerify(exactly = 0) { saveLightDiagnosticUseCase(any()) }
     }
 }

@@ -40,6 +40,7 @@ android {
 dependencies {
     // Project modules
     api(project(":features:plantCare:application"))
+    implementation(project(":features:userGarden:api"))
 
     // Android
     implementation(libs.androidx.core.ktx)

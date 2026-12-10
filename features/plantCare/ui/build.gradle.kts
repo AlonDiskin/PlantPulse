@@ -38,6 +38,13 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.jvmArgs("-Xmx4096m", "-XX:+HeapDumpOnOutOfMemoryError")
+
+            // Optional: Parallel execution can save time but consumes MORE memory.
+            // If you are hitting OOM, ensure this is NOT too high.
+            // it.maxParallelForks = 2
+        }
     }
 }
 

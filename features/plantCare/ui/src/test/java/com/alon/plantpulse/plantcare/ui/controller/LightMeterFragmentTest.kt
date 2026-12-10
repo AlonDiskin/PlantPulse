@@ -18,6 +18,7 @@ import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasExtra
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasType
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,13 +28,16 @@ import com.alon.plantpulse.plantcare.application.model.PlantCareError
 import com.alon.plantpulse.plantcare.ui.R
 import com.alon.plantpulse.plantcare.ui.model.LightMeterStatusUiState
 import com.alon.plantpulse.plantcare.ui.model.PlantCareDiagnosticUiState
+import com.alon.plantpulse.plantcare.ui.model.SaveDiagnosticUiState
 import com.alon.plantpulse.plantcare.ui.viewmodel.LightMeterViewModel
 import com.google.android.material.button.MaterialButton
 import com.google.common.truth.Truth.assertThat
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
+import io.mockk.verify
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.not
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -61,6 +65,7 @@ class LightMeterFragmentTest {
     private val mockViewModel: LightMeterViewModel = mockk(relaxed = true)
     private val plantDiagnosticLiveData = MutableLiveData<PlantCareDiagnosticUiState>()
     private val meterStatusLiveData = MutableLiveData<LightMeterStatusUiState>()
+    private val saveDiagnosticStateLiveData = MutableLiveData<SaveDiagnosticUiState>()
 
     @Before
     fun setUp() {
@@ -71,6 +76,7 @@ class LightMeterFragmentTest {
         // Stub the LiveData members
         every { mockViewModel.plantDiagnostic } returns plantDiagnosticLiveData
         every { mockViewModel.meterStatus } returns meterStatusLiveData
+        every { mockViewModel.saveDiagnosticState } returns saveDiagnosticStateLiveData
 
         // Launch fragment under test
         scenario = launchFragmentInHiltContainer<LightMeterFragment>()
@@ -236,6 +242,55 @@ class LightMeterFragmentTest {
         onView(withId(R.id.tv_instruction_label))
             .check(matches(isDisplayed()))
             .check(matches(withText(R.string.instructions_light_meter)))
+    }
+
+    @Test
+    fun whenCreated_SaveButtonShouldBeDisabled() {
+        // Then
+        onView(withId(R.id.btn_save)).check(matches(not(isEnabled())))
+    }
+
+    @Test
+    fun whenMeterStatusUpdatedWithData_SaveButtonShouldBeEnabled() {
+        // When
+        scenario.onActivity {
+            meterStatusLiveData.value = LightMeterStatusUiState(luxValue = "1,000", status = "Sufficient")
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        onView(withId(R.id.btn_save)).check(matches(isEnabled()))
+    }
+
+    @Test
+    fun whenSaveButtonClicked_ShouldInvokeViewModelSave() {
+        // Given
+        scenario.onActivity {
+            meterStatusLiveData.value = LightMeterStatusUiState(luxValue = "1,000", status = "Sufficient")
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // When
+        scenario.onActivity { activity ->
+            activity.findViewById<MaterialButton>(R.id.btn_save).performClick()
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        verify { mockViewModel.saveCurrentDiagnostic() }
+    }
+
+    @Test
+    fun whenSaveSucceeds_ShouldShowSuccessToast() {
+        // When
+        scenario.onActivity {
+            saveDiagnosticStateLiveData.value = SaveDiagnosticUiState(isSuccess = true)
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then
+        val toastText = ShadowToast.getTextOfLatestToast()
+        assertThat(toastText).isEqualTo(context.getString(R.string.message_diagnostic_saved))
     }
 
     private fun withProgress(expectedProgress: Int) = object : androidx.test.espresso.matcher.BoundedMatcher<View, android.widget.ProgressBar>(android.widget.ProgressBar::class.java) {

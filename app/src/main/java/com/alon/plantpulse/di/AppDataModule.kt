@@ -3,6 +3,7 @@ package com.alon.plantpulse.di
 import android.content.Context
 import androidx.room.Room
 import com.alon.plantpulse.db.AppDatabase
+import com.alon.plantpulse.plantcare.data.local.dao.PlantLightDiagnosticDao
 import com.alon.plantpulse.plantcare.data.local.dao.WateringScheduleDao
 import com.alon.plantpulse.usergarden.data.local.PlantDao
 import com.alon.plantpulse.usergarden.data.local.UserPlantDao
@@ -40,5 +41,11 @@ object AppDataModule {
     @Provides
     fun provideWateringScheduleDao(db: AppDatabase): WateringScheduleDao {
         return db.wateringScheduleDao()
+    }
+
+    @Singleton
+    @Provides
+    fun providePlantLightDiagnosticDao(db: AppDatabase): PlantLightDiagnosticDao {
+        return db.plantLightDiagnosticDao()
     }
 }
