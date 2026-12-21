@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?attr/colorSurface"
-        tools:theme="@style/Theme.Material3.DayNight">
+        tools:theme="@style/Theme.PlantPulse">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/app_bar"
@@ -357,7 +357,8 @@
             android:onClick="@{onPlantCareClickListener}"
             app:layout_anchor="@id/app_bar"
             app:layout_anchorGravity="bottom|end"
-            app:srcCompat="@drawable/potted_plant_24dp" />
+            app:srcCompat="@drawable/potted_plant_24dp"
+            app:tint="?attr/colorOnPrimaryContainer"/>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>

@@ -13,7 +13,7 @@
         android:orientation="vertical"
         android:padding="24dp"
         android:background="?attr/colorSurface"
-        tools:theme="@style/Theme.Material3.DayNight">
+        tools:theme="@style/Theme.PlantPulse">
 
         <com.google.android.material.textview.MaterialTextView
             style="@style/TextAppearance.Material3.HeadlineSmall"

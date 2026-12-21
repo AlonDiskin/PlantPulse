@@ -21,7 +21,7 @@
         app:cardCornerRadius="28dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
-        tools:theme="@style/Theme.Material3.DayNight">
+        tools:theme="@style/Theme.PlantPulse">
 
         <LinearLayout
             android:layout_width="match_parent"

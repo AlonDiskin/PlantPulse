@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="24dp"
-        tools:theme="@style/Theme.Material3.DayNight"
+        tools:theme="@style/Theme.PlantPulse"
         tools:context="com.alon.plantpulse.plantcare.ui.controller.LightMeterFragment">
 
         <com.google.android.material.textview.MaterialTextView
