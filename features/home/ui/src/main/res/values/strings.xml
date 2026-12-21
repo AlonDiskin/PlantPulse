@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">PlantPulse</string>
+    <string name="title_action_settings">Settings</string>
 </resources>
