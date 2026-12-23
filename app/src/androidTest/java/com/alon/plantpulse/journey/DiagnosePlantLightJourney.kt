@@ -90,7 +90,7 @@ class DiagnosePlantLightJourney(
 
     @When("^he select to use plant light meter$")
     fun heSelectToUsePlantLightMeter() {
-        Thread.sleep(2000)
+        Thread.sleep(4000)
         // 1. Click the Care FAB in Plant Detail
         onView(withId(R.id.fab_care)).perform(click())
 

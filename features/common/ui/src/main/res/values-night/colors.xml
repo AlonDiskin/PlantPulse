@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PlantPulse · Terracotta · DARK palette (same names as values/colors.xml) -->
+<resources>
+    <!-- Brand: terracotta -->
+    <color name="pp_primary">#FFF2A88F</color>
+    <color name="pp_primary_variant">#FFF8DCD1</color>
+    <color name="pp_on_primary">#FF4A170A</color>
+    <color name="pp_primary_container">#FF6B2C1B</color>
+    <color name="pp_on_primary_container">#FFF8DCD1</color>
+
+    <!-- Secondary: olive leaf -->
+    <color name="pp_secondary">#FFA9BA63</color>
+    <color name="pp_secondary_variant">#FFC5D682</color>
+    <color name="pp_on_secondary">#FF232B05</color>
+
+    <!-- Surfaces -->
+    <color name="pp_background">#FF1A1411</color>
+    <color name="pp_on_background">#FFF1E6DD</color>
+    <color name="pp_surface">#FF241C18</color>
+    <color name="pp_on_surface">#FFF1E6DD</color>
+    <color name="pp_surface_variant">#FF33281F</color>
+    <color name="pp_on_surface_variant">#FFBFAEA2</color>
+    <color name="pp_outline">#FF43352B</color>
+
+    <!-- Error -->
+    <color name="pp_error">#FFFFB4AB</color>
+    <color name="pp_on_error">#FF690005</color>
+
+    <!-- Plant-care accents -->
+    <color name="pp_water">#FFA9CDE6</color>
+    <color name="pp_water_container">#FF22394A</color>
+    <color name="pp_attention">#FFF0C46E</color>
+    <color name="pp_attention_container">#FF47330A</color>
+
+    <!-- Illustration -->
+    <color name="pp_leaf">#FFA9BA63</color>
+    <color name="pp_leaf_dark">#FF7D8D3E</color>
+    <color name="pp_pot">#FFD06E52</color>
+
+    <!-- Surface Containers (Dark Terracotta tones) -->
+    <color name="pp_surface_container_low">#FF1E1814</color>
+    <color name="pp_surface_container">#FF28201B</color>
+    <color name="pp_surface_container_high">#FF312822</color>
+</resources>

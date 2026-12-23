@@ -52,12 +52,14 @@ class AddPlantToUserGardenJourney(private val plantDao: PlantDao) : GreenCoffeeS
     fun heSelectToAddNewPlantToHisGarden() {
         onView(withId(R.id.add_plant_fab))
             .perform(click())
+        Thread.sleep(3000)
     }
 
     @Then("^plants search screen should open$")
     fun plantsSearchScreenShouldOpen() {
         onView(withId(R.id.search_bar))
             .check(matches(isDisplayed()))
+        Thread.sleep(3000)
     }
 
     @When("^he enters a query for monstera plant species$")
@@ -80,6 +82,7 @@ class AddPlantToUserGardenJourney(private val plantDao: PlantDao) : GreenCoffeeS
     fun appShouldListAllKnownMonsteraSpeciesPlants() {
         onView(withId(R.id.plant_common_name))
             .check(matches(allOf(isDisplayed(), withText(plant.commonName))))
+        Thread.sleep(3000)
     }
 
     @When("^user select the monstera plant he wants to add$")

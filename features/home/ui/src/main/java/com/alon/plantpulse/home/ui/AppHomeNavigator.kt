@@ -7,4 +7,6 @@ interface AppHomeNavigator {
      * defined in the :app module.
      */
     fun getAppNavGraphId(): Int
+
+    fun navigateToSettings()
 }

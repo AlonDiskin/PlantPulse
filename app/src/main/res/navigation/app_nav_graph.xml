@@ -6,5 +6,6 @@
 
     <include app:graph="@navigation/user_garden_nav_graph" />
     <include app:graph="@navigation/plant_care_nav_graph" />
+    <include app:graph="@navigation/settings_nav_graph" />
 
 </navigation>

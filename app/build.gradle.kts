@@ -20,6 +20,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "com.alon.plantpulse.runner.CustomAndroidTestRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     buildTypes {
@@ -53,6 +58,7 @@ dependencies {
     // Project modules
     implementation(project(":features:userGarden:di"))
     implementation(project(":features:home:ui"))
+    implementation(project(":features:settings:ui"))
     implementation(project(":features:plantCare:di"))
     implementation(project(":features:common:application"))
 
@@ -103,4 +109,6 @@ dependencies {
     androidTestImplementation(libs.androidx.work.testing)
     androidTestImplementation("androidx.hilt:hilt-work:1.2.0")
     kspAndroidTest("androidx.hilt:hilt-compiler:1.2.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }

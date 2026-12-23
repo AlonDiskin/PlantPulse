@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PlantPulse · Terracotta theme (DARK). Text appearances and shapes are defined in values/themes.xml -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.PlantPulse" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="colorPrimary">@color/pp_primary</item>
+        <item name="colorPrimaryVariant">@color/pp_primary_variant</item>
+        <item name="colorOnPrimary">@color/pp_on_primary</item>
+        <item name="colorPrimaryContainer">@color/pp_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/pp_on_primary_container</item>
+        <item name="colorSurfaceContainerLow">@color/pp_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/pp_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/pp_surface_container_high</item>
+        <!-- Secondary brand color -->
+        <item name="colorSecondary">@color/pp_secondary</item>
+        <item name="colorSecondaryVariant">@color/pp_secondary_variant</item>
+        <item name="colorOnSecondary">@color/pp_on_secondary</item>
+        <!-- Surfaces and error -->
+        <item name="android:colorBackground">@color/pp_background</item>
+        <item name="colorOnBackground">@color/pp_on_background</item>
+        <item name="colorSurface">@color/pp_surface</item>
+        <item name="colorOnSurface">@color/pp_on_surface</item>
+        <item name="colorSurfaceVariant">@color/pp_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/pp_on_surface_variant</item>
+        <item name="colorError">@color/pp_error</item>
+        <item name="colorOnError">@color/pp_on_error</item>
+        <item name="android:windowBackground">@color/pp_background</item>
+
+        <!-- Fonts: DM Sans everywhere by default, Fraunces for headlines -->
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="fontFamily">@font/dm_sans</item>
+        <item name="textAppearanceHeadline1">@style/TextAppearance.PlantPulse.Headline1</item>
+        <item name="textAppearanceHeadline2">@style/TextAppearance.PlantPulse.Headline2</item>
+        <item name="textAppearanceHeadline3">@style/TextAppearance.PlantPulse.Headline3</item>
+        <item name="textAppearanceHeadline4">@style/TextAppearance.PlantPulse.Headline4</item>
+        <item name="textAppearanceHeadline5">@style/TextAppearance.PlantPulse.Headline5</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.PlantPulse.Headline6</item>
+        <item name="textAppearanceSubtitle1">@style/TextAppearance.PlantPulse.Subtitle1</item>
+        <item name="textAppearanceSubtitle2">@style/TextAppearance.PlantPulse.Subtitle2</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.PlantPulse.Body1</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.PlantPulse.Body2</item>
+        <item name="textAppearanceButton">@style/TextAppearance.PlantPulse.Button</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.PlantPulse.Caption</item>
+        <item name="textAppearanceOverline">@style/TextAppearance.PlantPulse.Overline</item>
+
+        <!-- Soft, pill-like Terracotta shapes -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.PlantPulse.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.PlantPulse.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.PlantPulse.LargeComponent</item>
+
+        <!-- System bars: dark background with light icons -->
+        <item name="android:statusBarColor" tools:targetApi="l">@color/pp_background</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">@color/pp_surface</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+</resources>

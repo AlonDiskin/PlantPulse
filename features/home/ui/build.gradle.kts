@@ -43,6 +43,9 @@ android {
 }
 
 dependencies {
+    // Project modules
+    api(project(":features:common:ui"))
+    
     // Android core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

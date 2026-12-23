@@ -7,7 +7,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?attr/colorSurface"
-        tools:theme="@style/Theme.Material3.DayNight">
+        tools:theme="@style/Theme.PlantPulse">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -19,6 +19,7 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
                 android:hint="Search plants"
+                app:backgroundTint="?attr/colorSurfaceContainerLow"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
