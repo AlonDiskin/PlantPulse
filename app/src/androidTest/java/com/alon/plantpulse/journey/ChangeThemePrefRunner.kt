@@ -3,6 +3,8 @@ package com.alon.plantpulse.journey
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import com.mauriciotogneri.greencoffee.GreenCoffeeConfig
 import com.mauriciotogneri.greencoffee.GreenCoffeeTest
 import com.mauriciotogneri.greencoffee.ScenarioConfig
@@ -46,6 +48,15 @@ class ChangeThemePrefRunner(scenario: ScenarioConfig) :  GreenCoffeeTest(scenari
     /** Removes the saved theme and returns the app to the light theme. */
     @After
     fun resetTheme() {
+        // Finish active activities FIRST so night mode change does not trigger an Activity relaunch on a destroyed Hilt component
+        getInstrumentation().runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            val stages = listOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.STOPPED)
+            stages.flatMap { monitor.getActivitiesInStage(it) }.forEach { activity ->
+                activity.finish()
+            }
+        }
+
         ChangeThemePrefJourney.clearSavedTheme()
         getInstrumentation().runOnMainSync {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
