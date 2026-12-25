@@ -1,5 +1,14 @@
 import java.net.URI
 
+include(":features:settings:di")
+
+
+include(":features:settings:data")
+
+
+include(":features:settings:api")
+
+
 include(":features:settings:ui")
 
 

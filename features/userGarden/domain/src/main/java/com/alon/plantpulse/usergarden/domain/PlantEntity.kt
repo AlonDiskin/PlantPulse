@@ -11,11 +11,11 @@ package com.alon.plantpulse.usergarden.domain
  * @property subcategory The more specific sub-classification of the plant.
  * @property daysToGermination Range of days until the seeds are expected to sprout.
  * @property daysToMaturity Range of days from planting until the plant reaches maturity.
- * @property germinationSoilTemp Soil temperature range required for successful germination (Fahrenheit).
- * @property matureHeight Expected height range of the plant at maturity (inches).
- * @property matureWidth Expected width or spread range of the plant at maturity (inches).
+ * @property germinationSoilTemp Soil temperature range required for successful germination.
+ * @property matureHeight Expected height range of the plant at maturity.
+ * @property matureWidth Expected width or spread range of the plant at maturity.
  * @property bloomSeason The season(s) during which the plant typically flowers.
- * @property rowSpacing Recommended distance range between plants in a row (inches).
+ * @property rowSpacing Recommended distance range between plants in a row.
  * @property sunCare The sunlight requirements for optimal growth.
  * @property waterCare The watering requirements for the plant.
  * @property directions General planting and care instructions.

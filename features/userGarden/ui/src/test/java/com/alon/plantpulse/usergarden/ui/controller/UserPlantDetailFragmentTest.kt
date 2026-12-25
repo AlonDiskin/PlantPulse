@@ -14,6 +14,7 @@ import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -88,8 +89,8 @@ class UserPlantDetailFragmentTest {
             subcategory = "Climber",
             waterCare = "Weekly",
             sunCare = "Indirect",
-            soilTemp = "70-80°F",
-            matureHeight = "10ft",
+            soilTemp = "21-27°C",
+            matureHeight = "60-90 cm",
             maturityTime = "2 years",
             bloomSeason = "Summer",
             directions = "Keep in bright indirect light. Water when the top inch of soil is dry."
@@ -126,6 +127,35 @@ class UserPlantDetailFragmentTest {
     }
 
     @Test
+    fun `given metric values are shown, when the state changes to imperial, then the shown texts change`() {
+        // Given a fragment showing the plant in metric units
+        val metric = UserPlantDetailUiState(
+            id = 1,
+            commonName = "Monstera Deliciosa",
+            soilTemp = "21-27°C",
+            matureHeight = "60-90 cm"
+        )
+        scenario.onActivity {
+            uiStateLiveData.value = metric
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        onView(withText("21-27°C")).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withText("60-90 cm")).perform(scrollTo()).check(matches(isDisplayed()))
+
+        // When the state is updated with imperial values
+        scenario.onActivity {
+            uiStateLiveData.value = metric.copy(soilTemp = "70-81°F", matureHeight = "24-35 in")
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        // Then the imperial texts replace the metric ones
+        onView(withText("70-81°F")).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withText("24-35 in")).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withText("21-27°C")).check(doesNotExist())
+        onView(withText("60-90 cm")).check(doesNotExist())
+    }
+
+    @Test
     fun showError_WhenPlantDetailLoadFail() {
         // Given a created fragment and a sample UI state with UserGardenError.Internal error
         val error = UserGardenError.Internal(RuntimeException("Test error"))
@@ -154,8 +184,8 @@ class UserPlantDetailFragmentTest {
             subcategory = "Climber",
             waterCare = "Weekly",
             sunCare = "Indirect",
-            soilTemp = "70-80°F",
-            matureHeight = "10ft",
+            soilTemp = "21-27°C",
+            matureHeight = "60-90 cm",
             maturityTime = "2 years",
             bloomSeason = "Summer",
             directions = "Keep in bright indirect light. Water when the top inch of soil is dry."

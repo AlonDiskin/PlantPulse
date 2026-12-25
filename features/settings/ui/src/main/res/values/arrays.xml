@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App theme choices for the settings ListPreference -->
+<!-- App theme and unit system choices for the settings ListPreferences -->
 <resources>
     <string-array name="app_theme_entries">
         <item>@string/settings_theme_light</item>
@@ -8,5 +8,13 @@
     <string-array name="app_theme_values" translatable="false">
         <item>light</item>
         <item>dark</item>
+    </string-array>
+    <string-array name="unit_system_entries">
+        <item>@string/settings_unit_metric</item>
+        <item>@string/settings_unit_imperial</item>
+    </string-array>
+    <string-array name="unit_system_values" translatable="false">
+        <item>metric</item>
+        <item>imperial</item>
     </string-array>
 </resources>
