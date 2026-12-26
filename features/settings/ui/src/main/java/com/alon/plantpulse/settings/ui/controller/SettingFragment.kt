@@ -6,8 +6,12 @@ import com.alon.plantpulse.settings.ui.R
 import com.alon.plantpulse.settings.ui.theme.AppTheme
 
 /**
- * Settings screen showing the app preferences; currently the app theme
- * (Light/Dark) under the "Appearance" category. Changing the theme applies it immediately.
+ * Settings screen showing the app preferences: the app theme (Light/Dark) under the
+ * "Appearance" category and the unit system (Metric/Imperial, Metric by default) under
+ * the "Units" category.
+ *
+ * Changing the theme applies it immediately. The unit system choice is saved by its
+ * [androidx.preference.ListPreference], and the rest of the app follows the saved value.
  */
 class SettingFragment : PreferenceFragmentCompat() {
 

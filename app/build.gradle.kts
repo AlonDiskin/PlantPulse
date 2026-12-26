@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":features:userGarden:di"))
     implementation(project(":features:home:ui"))
     implementation(project(":features:settings:ui"))
+    implementation(project(":features:settings:di"))
     implementation(project(":features:plantCare:di"))
     implementation(project(":features:common:application"))
 
@@ -67,6 +68,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.preference)
 
     // Hilt
     implementation(libs.hilt)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings screen: Appearance category with the app theme preference (change_app_theme_journey) -->
+<!-- Settings screen: Appearance category with the app theme preference (change_app_theme_journey)
+     and Units category with the unit system preference (change_app_units_journey) -->
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
@@ -14,6 +15,21 @@
             app:iconSpaceReserved="false"
             app:key="@string/pref_app_theme"
             app:title="@string/settings_app_theme"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_units">
+
+        <ListPreference
+            app:defaultValue="@string/pref_unit_system_default"
+            app:dialogTitle="@string/settings_unit_system"
+            app:entries="@array/unit_system_entries"
+            app:entryValues="@array/unit_system_values"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_unit_system"
+            app:title="@string/settings_unit_system"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 </PreferenceScreen>

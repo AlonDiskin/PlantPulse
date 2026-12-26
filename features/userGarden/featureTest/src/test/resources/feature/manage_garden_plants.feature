@@ -75,6 +75,21 @@ Feature: User garden plants adding
     Then app should show light diagnostic status in detail screen
     Then app should show reminder existence indication in detail screen
 
+  # Rule: provide garden plant data in different unit systems
+
+  @match-data-to-unit-system
+  Scenario Outline: Data shown with different unit systems
+    Given user has plant in garden
+    And the current app unit system is "<unit_system>"
+    When he open detail screen for his plant
+    Then app should show plant data according to current "<unit_system>"
+    Examples:
+    | unit_system |
+    | metric      |
+    | imperial    |
+
+
+
 
 
 

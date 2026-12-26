@@ -3,7 +3,14 @@ package com.alon.plantpulse.usergarden.ui.viewmodel
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.Observer
 import androidx.lifecycle.SavedStateHandle
+import com.alon.plantpulse.usergarden.application.model.UnitSystemDto
+import com.alon.plantpulse.usergarden.application.model.UserGardenError
 import com.alon.plantpulse.usergarden.application.model.UserPlantDetailDto
+import com.alon.plantpulse.usergarden.domain.GerminationSoilTemp
+import com.alon.plantpulse.usergarden.domain.MatureHeight
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import com.alon.plantpulse.usergarden.application.usecase.DeleteUserPlantUseCase
 import com.alon.plantpulse.usergarden.application.usecase.GetUserPlantDataUseCase
 import com.alon.plantpulse.usergarden.ui.model.UserPlantDeleteUiState
@@ -77,9 +84,10 @@ class UserPlantDetailViewModelTest {
             rowSpacing = null,
             sunCare = null,
             waterCare = null,
-            directions = "Indirect light"
+            directions = "Indirect light",
+            unitSystem = UnitSystemDto.METRIC
         )
-        coEvery { mockGetUserPlantDataUseCase(plantId) } returns Result.Success(dto)
+        every { mockGetUserPlantDataUseCase(plantId) } returns flowOf(Result.Success(dto))
         val savedStateHandle = SavedStateHandle(mapOf("plantId" to plantId))
 
         // When view model is created
@@ -89,7 +97,7 @@ class UserPlantDetailViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then view model should invoke GetUserPlantDataUseCase to load the plant dto
-        coVerify { mockGetUserPlantDataUseCase(plantId) }
+        verify { mockGetUserPlantDataUseCase(plantId) }
 
         // And set mapped UserPlantDetailUiState to an observable live data in the view model
         val state = viewModel.uiState.value
@@ -103,11 +111,59 @@ class UserPlantDetailViewModelTest {
     }
 
     @Test
+    fun `given a shown plant, when the unit system changes, then the ui state is updated`() = runTest {
+        // Given a view model that has shown the plant in metric units
+        val plantId = 1
+        val metric = UserPlantDetailDto(
+            id = plantId,
+            commonName = "Monstera",
+            scientificName = "Monstera deliciosa",
+            category = null,
+            imageUrl = "url",
+            subcategory = "Aroid",
+            daysToGermination = null,
+            daysToMaturity = null,
+            germinationSoilTemp = GerminationSoilTemp(21, 27),
+            matureHeight = MatureHeight(60, 90),
+            matureWidth = null,
+            bloomSeason = null,
+            rowSpacing = null,
+            sunCare = null,
+            waterCare = null,
+            directions = "Indirect light",
+            unitSystem = UnitSystemDto.METRIC
+        )
+        val imperial = metric.copy(
+            germinationSoilTemp = GerminationSoilTemp(70, 81),
+            matureHeight = MatureHeight(24, 35),
+            unitSystem = UnitSystemDto.IMPERIAL
+        )
+        val results = MutableSharedFlow<Result<UserPlantDetailDto, UserGardenError>>(replay = 1)
+        results.emit(Result.Success(metric))
+        every { mockGetUserPlantDataUseCase(plantId) } returns results
+        val viewModel = UserPlantDetailViewModel(
+            mockGetUserPlantDataUseCase,
+            mockDeleteUserPlantUseCase,
+            SavedStateHandle(mapOf("plantId" to plantId))
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.uiState.value?.soilTemp).isEqualTo("21-27°C")
+
+        // When the use case emits the plant in imperial units
+        results.emit(Result.Success(imperial))
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then the ui state shows the imperial values
+        assertThat(viewModel.uiState.value?.soilTemp).isEqualTo("70-81°F")
+        assertThat(viewModel.uiState.value?.matureHeight).isEqualTo("24-35 in")
+    }
+
+    @Test
     fun deletePlantFromUserGarden_WhenRequestedByView() = runTest {
         // Given a view model with a plant id
         val plantId = 1
 
-        coEvery { mockGetUserPlantDataUseCase(plantId) } returns Result.Failure(mockk(relaxed = true))
+        every { mockGetUserPlantDataUseCase(plantId) } returns flowOf(Result.Failure(mockk(relaxed = true)))
         coEvery { mockDeleteUserPlantUseCase(plantId) } returns Result.Success(Unit)
         
         val savedStateHandle = SavedStateHandle(mapOf("plantId" to plantId))

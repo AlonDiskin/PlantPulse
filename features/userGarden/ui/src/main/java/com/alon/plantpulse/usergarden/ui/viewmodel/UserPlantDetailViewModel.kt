@@ -32,20 +32,27 @@ class UserPlantDetailViewModel @Inject constructor(
     private val plantId: Int = checkNotNull(savedStateHandle["plantId"])
 
     private val _uiState = MutableLiveData<UserPlantDetailUiState>()
+
+    /** The plant detail in the chosen unit system, or the error that prevented loading it. */
     val uiState: LiveData<UserPlantDetailUiState> = _uiState
 
     private val _deleteUiState = MutableLiveData<UserPlantDeleteUiState>(UserPlantDeleteUiState.Idle)
+
+    /** The progress and outcome of deleting the plant. */
     val deleteUiState: LiveData<UserPlantDeleteUiState> = _deleteUiState
 
     init {
         loadPlantDetails(plantId)
     }
 
+    // Keeps the ui state in step with the plant detail, including unit system changes
     private fun loadPlantDetails(id: Int) {
         viewModelScope.launch {
-            _uiState.value = when (val result = getUserPlantDataUseCase(id)) {
-                is Result.Success -> result.data.toUiState()
-                is Result.Failure -> result.error.toUserPlantDetailErrorUiState()
+            getUserPlantDataUseCase(id).collect { result ->
+                _uiState.value = when (result) {
+                    is Result.Success -> result.data.toUiState()
+                    is Result.Failure -> result.error.toUserPlantDetailErrorUiState()
+                }
             }
         }
     }
